@@ -38,31 +38,7 @@ jobs:
           helm version
 
       - name: Download Binaries
-        run: |
-          echo $PWD
-          mkdir -p binaries
-          cd binaries
-          echo -e "\nWorking with github repo helm/helm\n"
-          for MAJOR in 3 4 ; do
-            echo "Fetching latest release for major version $MAJOR"
-            VER=$(
-                gh api repos/helm/helm/releases --paginate --jq '.[].tag_name' |
-                grep "^v${MAJOR}\." |
-                sort -V |
-                tail -1
-            )
-            echo "Downloading latest v${MAJOR} release: ${VER}"
-            for FILE in \
-              "helm-${VER}-linux-amd64.tar.gz" \
-              "helm-${VER}-windows-amd64.zip"
-            do
-              curl -LSsw "$FILE (%{http_code})\n" \
-                -O "https://get.helm.sh/${FILE}"
-              curl -LSsw "$FILE.sha256 (%{http_code})\n" \
-                -O "https://get.helm.sh/${FILE}.sha256"
-              echo "Verifying $(sha256sum -c "$FILE.sha256")"
-            done
-          done
+        run: ./get_binaries.sh
 
       - name: Binary Directory Contents
         run: |
