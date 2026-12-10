@@ -35,48 +35,29 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y pigz
           curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          helm version
 
-      - name: Download v3 Binaries
+      - name: Download Binaries
         run: |
           echo $PWD
-          mkdir -p binaries/3
+          mkdir -p binaries
           echo -e "\nWorking with github repo helm/helm\n"
-          echo -e "Listing last release"
-          HELMREL=$(gh release list -R helm/helm | head -n1)
-          echo $HELREL
-          HELMVER=$(echo $HELMREL | grep -oP 'v3\.\d+\.\d+' | head -1)
-          echo $HELMVER
-          echo -e "\nDownloading Latest to binaries"
-          gh release download -p "*windows*amd64*" -p "*linux*amd*" -p "*linux*386*" -D binaries -R helm/helm
-          cd binaries/3
-          curl -OsSw "Windows amd64\n" \
-            https://get.helm.sh/helm-$HELMVER-windows-amd64.zip
-          curl -OsSw "Linux 386\n" \
-            https://get.helm.sh/helm-$HELMVER-linux-386.tar.gz
-          curl -OsSw "Linux amd64\n" \
-            https://get.helm.sh/helm-$HELMVER-linux-amd64.tar.gz
-          echo -e "Directory Contents:\n$(ls -1Ssh)\n"
+          for MAJOR in 3 4 ; do
+            echo "Fetching latest release for major version $MAJOR"
+            VER=$(
+                gh api repos/helm/helm/releases --paginate --jq '.[].tag_name' |
+                grep "^v${MAJOR}\." |
+                sort -V |
+                tail -1
+              )
+            echo "Downloading latest v${MAJOR} release: ${VER}"
 
-      - name: Download v4 Binaries
-        run: |
-          echo $PWD
-          mkdir -p binaries/4
-          echo -e "\nWorking with github repo helm/helm\n"
-          echo -en "Listing last release: "
-          HELMREL=$(gh release list -R helm/helm | head -n1)
-          echo $HELREL
-          HELMVER=$(echo $HELMREL | grep -oP 'v4\.\d+\.\d+' | head -1)
-          echo $HELMVER
-          echo -e "\nDownloading Latest to binaries"
-          gh release download -p "*windows*amd64*" -p "*linux*amd*" -p "*linux*386*" -D binaries -R helm/helm
-          cd binaries/4
-          curl -OsSw --skip-existing "Windows amd64\n" \
-            https://get.helm.sh/helm-$HELMVER-windows-amd64.zip
-          curl -OsSw --skip-existing "Linux 386\n" \
-            https://get.helm.sh/helm-$HELMVER-linux-386.tar.gz
-          curl -OsSw --skip-existing "Linux amd64\n" \
-            https://get.helm.sh/helm-$HELMVER-linux-amd64.tar.gz
-          echo -e "Directory Contents:\n$(ls -1Ssh)\n"
+            gh release download "$VER" \
+              -R helm/helm \
+              -D binaries \
+              -p '*windows*amd64*' \
+              -p '*linux*amd64*'
+          done
 
       - name: Binary Directory Contents
         run: |

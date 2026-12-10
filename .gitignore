@@ -1,9 +1,11 @@
 Helm-IB/
+binaries/*
 
 # Ignore .vagrant
 .vagrant*
 
 # Ignore Files
 *.tgz
+*.tar.gz
 *.zip
 *.bundle
