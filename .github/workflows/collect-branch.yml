@@ -38,6 +38,7 @@ jobs:
 
       - name: Download v3 Binaries
         run: |
+          echo $PWD
           mkdir -p binaries/3
           echo -e "\nWorking with github repo helm/helm\n"
           echo -e "Listing last release"
@@ -58,6 +59,7 @@ jobs:
 
       - name: Download v4 Binaries
         run: |
+          echo $PWD
           mkdir -p binaries/4
           echo -e "\nWorking with github repo helm/helm\n"
           echo -en "Listing last release: "
@@ -68,11 +70,11 @@ jobs:
           echo -e "\nDownloading Latest to binaries"
           gh release download -p "*windows*amd64*" -p "*linux*amd*" -p "*linux*386*" -D binaries -R helm/helm
           cd binaries/4
-          curl -OsSw "Windows amd64\n" \
+          curl -OsSw --skip-existing "Windows amd64\n" \
             https://get.helm.sh/helm-$HELMVER-windows-amd64.zip
-          curl -OsSw "Linux 386\n" \
+          curl -OsSw --skip-existing "Linux 386\n" \
             https://get.helm.sh/helm-$HELMVER-linux-386.tar.gz
-          curl -OsSw "Linux amd64\n" \
+          curl -OsSw --skip-existing "Linux amd64\n" \
             https://get.helm.sh/helm-$HELMVER-linux-amd64.tar.gz
           echo -e "Directory Contents:\n$(ls -1Ssh)\n"
 
