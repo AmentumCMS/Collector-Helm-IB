@@ -36,7 +36,7 @@ jobs:
           sudo apt-get install -y pigz
           curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
-      - name: Download Binaries
+      - name: Download v3 Binaries
         run: |
           mkdir binaries
           echo -e "\nWorking with github repo helm/helm\n"
@@ -44,6 +44,25 @@ jobs:
           HELMREL=$(gh release list -R helm/helm | head -n1)
           echo $HELREL
           HELMVER=$(echo $HELMREL | grep -oP 'v3\.\d+\.\d+' | head -1)
+          echo $HELMVER
+          echo -e "\nDownloading Latest to binaries"
+          gh release download -p "*windows*amd64*" -p "*linux*amd*" -p "*linux*386*" -D binaries -R helm/helm
+          cd binaries
+          curl -OsSw "Windows amd64\n" \
+            https://get.helm.sh/helm-$HELMVER-windows-amd64.zip
+          curl -OsSw "Linux 386\n" \
+            https://get.helm.sh/helm-$HELMVER-linux-386.tar.gz
+          curl -OsSw "Linux amd64\n" \
+            https://get.helm.sh/helm-$HELMVER-linux-amd64.tar.gz
+
+      - name: Download v4 Binaries
+        run: |
+          mkdir binaries
+          echo -e "\nWorking with github repo helm/helm\n"
+          echo -e "Listing last release"
+          HELMREL=$(gh release list -R helm/helm | head -n1)
+          echo $HELREL
+          HELMVER=$(echo $HELMREL | grep -oP 'v4\.\d+\.\d+' | head -1)
           echo $HELMVER
           echo -e "\nDownloading Latest to binaries"
           gh release download -p "*windows*amd64*" -p "*linux*amd*" -p "*linux*386*" -D binaries -R helm/helm
@@ -108,7 +127,7 @@ jobs:
           lfs: true
 
       - name: Login to DockerHub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -158,6 +177,12 @@ jobs:
             -u ${{ secrets.REGISTRY_USER }} \
             -p ${{ secrets.REGISTRY_TOKEN }}
 
+      - name: ${{ vars.REGISTRY_REDHAT }} Login
+        run: |
+          skopeo login '${{ vars.REGISTRY_REDHAT }}' \
+            -u '${{ secrets.REDHAT_USER }}' \
+            -p '${{ secrets.REDHAT_PASS }}'
+
       - name: Run Skopeo Sync
         run: |
           skopeo sync --scoped \
@@ -167,7 +192,7 @@ jobs:
 
       - name: Directory Contents
         run: |
-          echo -e "Directory Contents\n$(ls -lAhS *)"
+          echo -e "Directory Contents\n$(ls -1Ssh *)"
           echo -e "\n\nDirectory Size\n$(du -hd1)"
 
       - name: TARchive Skopeo Output
@@ -661,7 +686,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Download Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           merge-multiple: true
 
