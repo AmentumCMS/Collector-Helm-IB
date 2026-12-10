@@ -54,6 +54,7 @@ jobs:
             https://get.helm.sh/helm-$HELMVER-linux-386.tar.gz
           curl -OsSw "Linux amd64\n" \
             https://get.helm.sh/helm-$HELMVER-linux-amd64.tar.gz
+          echo -e "Directory Contents:\n$(ls -1Ssh)\n"
 
       - name: Download v4 Binaries
         run: |
@@ -73,6 +74,7 @@ jobs:
             https://get.helm.sh/helm-$HELMVER-linux-386.tar.gz
           curl -OsSw "Linux amd64\n" \
             https://get.helm.sh/helm-$HELMVER-linux-amd64.tar.gz
+          echo -e "Directory Contents:\n$(ls -1Ssh)\n"
 
       - name: Binary Directory Contents
         run: |
