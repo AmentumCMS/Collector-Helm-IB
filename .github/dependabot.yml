@@ -17,3 +17,7 @@ updates:
     schedule:
       interval: "daily"
     target-branch: "develop"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
