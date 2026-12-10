@@ -38,7 +38,7 @@ jobs:
 
       - name: Download v3 Binaries
         run: |
-          mkdir binaries
+          mkdir -p binaries/3
           echo -e "\nWorking with github repo helm/helm\n"
           echo -e "Listing last release"
           HELMREL=$(gh release list -R helm/helm | head -n1)
@@ -47,7 +47,7 @@ jobs:
           echo $HELMVER
           echo -e "\nDownloading Latest to binaries"
           gh release download -p "*windows*amd64*" -p "*linux*amd*" -p "*linux*386*" -D binaries -R helm/helm
-          cd binaries
+          cd binaries/3
           curl -OsSw "Windows amd64\n" \
             https://get.helm.sh/helm-$HELMVER-windows-amd64.zip
           curl -OsSw "Linux 386\n" \
@@ -57,21 +57,27 @@ jobs:
 
       - name: Download v4 Binaries
         run: |
+          mkdir -p binaries/4
           echo -e "\nWorking with github repo helm/helm\n"
-          echo -e "Listing last release"
+          echo -en "Listing last release: "
           HELMREL=$(gh release list -R helm/helm | head -n1)
           echo $HELREL
           HELMVER=$(echo $HELMREL | grep -oP 'v4\.\d+\.\d+' | head -1)
           echo $HELMVER
           echo -e "\nDownloading Latest to binaries"
           gh release download -p "*windows*amd64*" -p "*linux*amd*" -p "*linux*386*" -D binaries -R helm/helm
-          cd binaries
+          cd binaries/4
           curl -OsSw "Windows amd64\n" \
             https://get.helm.sh/helm-$HELMVER-windows-amd64.zip
           curl -OsSw "Linux 386\n" \
             https://get.helm.sh/helm-$HELMVER-linux-386.tar.gz
           curl -OsSw "Linux amd64\n" \
             https://get.helm.sh/helm-$HELMVER-linux-amd64.tar.gz
+
+      - name: Binary Directory Contents
+        run: |
+          echo -e "Directory Contents:\n$(ls -1Ssh binaries/*)\n"
+          echo -e "Directory Size:\n$(du -hd1 binaries/*)\n"
 
       - name: Pull helm charts
         run: |
@@ -82,7 +88,7 @@ jobs:
           helm pull oci://registry-1.docker.io/bitnamicharts/postgresql
           helm repo add sonatype https://sonatype.github.io/helm3-charts/
           helm pull sonatype/nxrm-ha
-      
+
       - name: Directory Contents
         run: |
           echo -e "Directory Contents:\n$(ls -1Ssh *)\n"
