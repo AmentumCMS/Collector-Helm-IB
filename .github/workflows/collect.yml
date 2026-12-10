@@ -62,7 +62,6 @@ jobs:
 
       - name: Download v4 Binaries
         run: |
-          mkdir binaries
           echo -e "\nWorking with github repo helm/helm\n"
           echo -e "Listing last release"
           HELMREL=$(gh release list -R helm/helm | head -n1)
